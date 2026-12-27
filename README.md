@@ -17,34 +17,44 @@ $ cc -std=c99 -Wall -Wextra pagen.c -o pagen
 
 ## usage
 
-pagen converts markdown to html and always writes the result to a file, it never prints the converted output to the standard output
+pagen converts a markdown file to an html page and prints it to the standard output, use `-o` to write it to a file instead
 
 ```
 $ ./pagen [OPTION]... [PATH]
 ```
 
-with no other options the output filename is derived from PATH by replacing its extension with `.html` (`page.md` becomes `page.html`, `README` becomes `README.html`)
+when PATH is missing or `-`, markdown is read from stdin
 
-when PATH is missing or `-`, markdown is read from stdin and `-o` is required
+with `--recursive`, PATH must be a directory. every page is written next to its source with the extension replaced by `.html` (`page.md` becomes `page.html`), or to the directory given to `-o`, keeping the same folder layout
 
 ### options
 
 ```
 -o, --output       writes html to file, or to a directory when --recursive is passed
--r, --recursive    recursively looks for .md and .markdown files to convert to html
--s, --style        writes css style to page
--S, --signature    writes message or markdown file on page footer
--t, --title        writes page title to head
--v, --verbose      display where file was written to (best with --recursive)
+-r, --recursive    converts every .md and .markdown file under the directory PATH
+-m, --metadata     adds the contents of an html file to the page's <head>
+-v, --verbose      display where each file was written to
     --help         output usage information and exit
     --version      output version information and exit
 ```
 
+### metadata
+
+the file passed to `--metadata` is copied as is into the `<head>` of the page, use it for the title, stylesheets, icons and so on:
+
+```
+<title>my page</title>
+<link rel="stylesheet" href="/style.css">
+```
+
+with `--recursive` every page gets the same metadata, so prefer absolute links like `/style.css`, relative ones break for pages in subdirectories
+
 ### examples
 
 ```
-$ ./pagen -t "my page" -s style.css page.md
-$ ./pagen -r -v -o site/ notes/
+$ ./pagen page.md > page.html
+$ ./pagen -m meta.html -o page.html page.md
+$ ./pagen -r -v -m meta.html -o site/ notes/
 $ cat page.md | ./pagen -o page.html
 ```
 
